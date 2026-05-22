@@ -6,17 +6,17 @@ This repository is intentionally small and inspectable. It is meant to show a re
 
 ## What the app does
 
-- Loads 50-state legislature construction data from `data/state_legislatures.csv`.
+- Loads 50-state legislature construction and public-service context data from `data/state_legislatures_full.csv`.
 - Loads official legislature URLs from `data/state_legislature_urls.csv`.
 - Searches states by name, region, legislature, agency, party control, session timing, or capacity note.
 - Filters by region, bicameral legislature, and full-time legislature.
 - Compares states with a capacity index. Executive-profile states use the prototype capacity score; legislature-only states use a temporary chamber-size proxy until the workforce layer is expanded.
-- Opens a state profile with executive branch and legislature construction details.
+- Opens a state profile with executive branch, legislature construction, population, program enrollment, and large-city context.
 - Makes data quality visible through a source confidence signal.
 
 ## Data status
 
-The legislature data lives in `data/state_legislatures.csv` and includes legislature name, session type, typical session timing, chamber sizes, 2025-2026 chamber majority parties, and source links.
+The main state data lives in `data/state_legislatures_full.csv` and includes legislature name, session type, typical session timing, chamber sizes, 2025-2026 chamber majority parties, population, Medicare enrollment, Medicaid + CHIP enrollment, SNAP participation, WIC participation, cities over 1 million, and source links.
 
 Official legislature websites live in `data/state_legislature_urls.csv` and are shown in each state detail profile.
 

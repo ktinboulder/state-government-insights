@@ -5,6 +5,7 @@ State Government Insights is designed to make state government capacity easier t
 The project currently combines:
 
 - 50-state legislature construction data.
+- Population and public program enrollment context.
 - Official legislature URLs.
 - A starter executive branch profile layer for selected states.
 
@@ -20,7 +21,7 @@ The app is organized around three questions:
 
 ### Legislature Layer
 
-The legislature layer is loaded from `data/state_legislatures.csv`.
+The legislature and public-service context layer is loaded from `data/state_legislatures_full.csv`.
 
 It tracks:
 
@@ -33,6 +34,13 @@ It tracks:
 - Senate or upper chamber membership.
 - Senate majority party for 2025-2026.
 - Source notes and links.
+- Population and population year.
+- Medicare enrollment and year.
+- Medicaid + CHIP enrollment and year.
+- SNAP participation and year.
+- WIC participation and year.
+- Cities over 1 million people.
+- Statistics source notes and links.
 
 ### Official URL Layer
 

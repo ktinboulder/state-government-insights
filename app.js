@@ -256,12 +256,18 @@ function parseSeatCount(value) {
   return match ? Number(match[0]) : 0;
 }
 
+function parseNumber(value) {
+  const text = String(value || "").replace(/,/g, "");
+  const match = text.match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
 function normalizeUrlRows(rows) {
   return new Map(rows.map((row) => [row.State, row["Official Legislature URL"]]));
 }
 
 function normalizeLegislature(row) {
-  const name = row.entity;
+  const name = row.State || row.entity;
   const code = stateCodeByName[name] || name.slice(0, 2).toUpperCase();
   const executive = executiveByName.get(name);
   const houseSeats = parseSeatCount(row["House/Lower Chamber Members"]);
@@ -279,8 +285,23 @@ function normalizeLegislature(row) {
     agencies: executive?.agencies || [],
     note: executive?.note || "Legislature data is available; executive workforce and agency data is queued for a future data pass.",
     hasExecutiveProfile: Boolean(executive),
-    sources: row.Sources,
+    sources: row["Legislature Sources"] || row.Sources,
+    statisticsSources: row["Statistics Sources"] || "",
     officialUrl: appState.legislatureUrls.get(name) || "",
+    statistics: {
+      population: parseNumber(row["Total Population"]),
+      populationYear: row["Population Year"] || "",
+      medicare: parseNumber(row["Total Medicare Enrollees"]),
+      medicareYear: row["Medicare Year"] || "",
+      medicaidChip: parseNumber(row["Total Medicaid + CHIP Enrollees"]),
+      medicaidYear: row["Medicaid Year"] || "",
+      snap: parseNumber(row["Total SNAP Participants"]),
+      snapYear: row["SNAP Year"] || "",
+      wic: parseNumber(row["Total WIC Participants"]),
+      wicYear: row["WIC Year"] || "",
+      largeCities: parseNumber(row["Cities Over 1 Million"]) || 0,
+      largeCityNames: row["Cities Over 1 Million (names)"] || "None"
+    },
     chamberSummary: houseSeats > 0
       ? [`${row["House Majority Party (2025-2026)"]} House`, `${row["Senate Majority Party (2025-2026)"]} Senate`]
       : [`${row["Senate Majority Party (2025-2026)"]} unicameral chamber`],
@@ -301,7 +322,7 @@ function normalizeLegislature(row) {
 
 async function loadRecords() {
   const [legislatureResponse, urlResponse] = await Promise.all([
-    fetch("data/state_legislatures.csv"),
+    fetch("data/state_legislatures_full.csv"),
     fetch("data/state_legislature_urls.csv")
   ]);
   if (!legislatureResponse.ok) throw new Error(`Could not load legislature CSV: ${legislatureResponse.status}`);
@@ -328,6 +349,7 @@ function getFilteredStates() {
       record.legislature.sessionStart,
       record.legislature.sessionEnd,
       record.officialUrl,
+      record.statistics.largeCityNames,
       ...record.agencies
     ].join(" ").toLowerCase();
 
@@ -362,6 +384,12 @@ function renderMetrics() {
   elements.agencyTotal.textContent = formatNumber.format(agencyProfiles);
   elements.seatTotal.textContent = formatNumber.format(seatTotal);
   elements.confidenceAverage.textContent = `${confidenceAverage}%`;
+}
+
+function serviceShare(record, key) {
+  const value = record.statistics[key];
+  if (!value || !record.statistics.population) return "Pending";
+  return `${Math.round((value / record.statistics.population) * 100)}%`;
 }
 
 function renderRegionOptions() {
@@ -467,6 +495,17 @@ function renderDetails() {
         <li><span>Session type</span><strong>${record.legislature.professionalization}</strong></li>
         <li><span>Typical start</span><strong>${record.legislature.sessionStart}</strong></li>
         <li><span>Typical end</span><strong>${record.legislature.sessionEnd}</strong></li>
+      </ul>
+    </article>
+    <article class="detail-block">
+      <h3>Public service context</h3>
+      <ul class="detail-list">
+        <li><span>Population</span><strong>${record.statistics.population ? `${formatNumber.format(record.statistics.population)} (${record.statistics.populationYear})` : "Pending"}</strong></li>
+        <li><span>Medicare enrollees</span><strong>${record.statistics.medicare ? `${formatNumber.format(record.statistics.medicare)} (${serviceShare(record, "medicare")})` : "Pending"}</strong></li>
+        <li><span>Medicaid + CHIP enrollees</span><strong>${record.statistics.medicaidChip ? `${formatNumber.format(record.statistics.medicaidChip)} (${serviceShare(record, "medicaidChip")})` : "Pending"}</strong></li>
+        <li><span>SNAP participants</span><strong>${record.statistics.snap ? `${formatNumber.format(record.statistics.snap)} (${serviceShare(record, "snap")})` : "Pending"}</strong></li>
+        <li><span>WIC participants</span><strong>${record.statistics.wic ? `${formatNumber.format(record.statistics.wic)} (${serviceShare(record, "wic")})` : "Pending"}</strong></li>
+        <li><span>Cities over 1 million</span><strong>${record.statistics.largeCities}: ${record.statistics.largeCityNames}</strong></li>
       </ul>
     </article>
   `;
