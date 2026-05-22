@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>State Government Insights</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Public research prototype</p>
+        <h1>State Government Insights</h1>
+      </div>
+      <nav aria-label="Primary navigation">
+        <a href="#explorer">Explorer</a>
+        <a href="#compare">Compare</a>
+        <a href="#method">Method</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="intro-title">
+        <div class="intro-copy">
+          <p class="eyebrow">Government capacity, made inspectable</p>
+          <h2 id="intro-title">A research app for seeing how state governments are built.</h2>
+          <p>
+            Explore legislature construction for all 50 states alongside a starter layer of executive branch
+            capacity signals. The app is designed as a public GitHub repository: readable data, plain assumptions,
+            and an interface that invites comparison.
+          </p>
+        </div>
+        <div class="state-map" aria-label="Stylized state capacity map">
+          <div class="map-card west">CO</div>
+          <div class="map-card west">CA</div>
+          <div class="map-card south">TX</div>
+          <div class="map-card south">FL</div>
+          <div class="map-card midwest">MI</div>
+          <div class="map-card east">NY</div>
+          <div class="map-card east">VT</div>
+          <div class="map-card south">NC</div>
+          <div class="map-card east">MA</div>
+          <div class="map-card west">AZ</div>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Dataset summary">
+        <article>
+          <span id="stateCount">0</span>
+          <p>state legislatures in dataset</p>
+        </article>
+        <article>
+          <span id="agencyTotal">0</span>
+          <p>executive profiles started</p>
+        </article>
+        <article>
+          <span id="seatTotal">0</span>
+          <p>legislative seats mapped</p>
+        </article>
+        <article>
+          <span id="confidenceAverage">0%</span>
+          <p>average executive confidence</p>
+        </article>
+      </section>
+
+      <section class="workspace" id="explorer" aria-labelledby="explorer-title">
+        <aside class="controls" aria-label="Explorer controls">
+          <div>
+            <p class="eyebrow">Explorer</p>
+            <h2 id="explorer-title">Find useful comparisons</h2>
+          </div>
+
+          <label for="stateSearch">Search state or agency</label>
+          <input id="stateSearch" type="search" placeholder="Try Colorado, health, budget">
+
+          <label for="regionFilter">Region</label>
+          <select id="regionFilter">
+            <option value="all">All regions</option>
+          </select>
+
+          <fieldset>
+            <legend>Legislature</legend>
+            <label class="check"><input type="checkbox" id="bicameralFilter"> Bicameral only</label>
+            <label class="check"><input type="checkbox" id="fullTimeFilter"> Full-time legislature</label>
+          </fieldset>
+
+          <label for="sortBy">Sort by</label>
+          <select id="sortBy">
+            <option value="capacity">Capacity index</option>
+            <option value="employees">Employee size</option>
+            <option value="agencies">Agency count</option>
+            <option value="legislators">Legislative seats</option>
+            <option value="confidence">Source confidence</option>
+            <option value="state">State name</option>
+          </select>
+        </aside>
+
+        <div class="results" aria-live="polite">
+          <div class="results-head">
+            <div>
+              <p class="eyebrow">State profiles</p>
+              <h2 id="resultCount">0 states</h2>
+            </div>
+            <button id="resetFilters" type="button" title="Reset filters">Reset</button>
+          </div>
+          <div id="stateGrid" class="state-grid"></div>
+        </div>
+      </section>
+
+      <section class="compare" id="compare" aria-labelledby="compare-title">
+        <div>
+          <p class="eyebrow">Compare</p>
+          <h2 id="compare-title">Capacity signals across selected states</h2>
+        </div>
+        <div id="compareChart" class="compare-chart"></div>
+      </section>
+
+      <section class="details" aria-labelledby="details-title">
+        <div>
+          <p class="eyebrow">Selected state</p>
+          <h2 id="details-title">Choose a legislature profile</h2>
+        </div>
+        <div id="stateDetails" class="detail-panel"></div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div>
+          <p class="eyebrow">Method</p>
+          <h2 id="method-title">What this prototype is meant to demonstrate</h2>
+        </div>
+        <div class="method-grid">
+          <article>
+            <h3>Research questions</h3>
+            <p>
+              How large is the formal executive branch? Which agencies define operating capacity?
+              How does legislature structure change the governing environment?
+            </p>
+          </article>
+          <article>
+            <h3>Data model</h3>
+            <p>
+              Each state record separates numeric measures, institutional construction, source confidence,
+              and qualitative notes so future analysis can be audited instead of hidden in prose.
+            </p>
+          </article>
+          <article>
+            <h3>Next data pass</h3>
+            <p>
+              Replace starter values with a reproducible ingest from state budget books, workforce reports,
+              legislative manuals, and Census government employment tables. Current legislature data is loaded
+              from <code>data/state_legislatures.csv</code>, with official site links from
+              <code>data/state_legislature_urls.csv</code>.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
